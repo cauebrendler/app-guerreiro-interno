@@ -1,11 +1,37 @@
 "use client";
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { Home, User, BookOpen, Dumbbell, Trophy } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { User, BookOpen, Dumbbell, Trophy, LogOut } from 'lucide-react';
+import { useState, useEffect } from 'react';
+
+// Ícone customizado de Torii (portão japonês)
+const ToriiIcon = ({ className = "w-5 h-5" }: { className?: string }) => (
+  <svg 
+    viewBox="0 0 24 24" 
+    fill="none" 
+    stroke="currentColor" 
+    strokeWidth="2.5" 
+    strokeLinecap="round" 
+    strokeLinejoin="round"
+    className={className}
+  >
+    {/* Pilar esquerdo */}
+    <line x1="5" y1="8" x2="5" y2="22" />
+    {/* Pilar direito */}
+    <line x1="19" y1="8" x2="19" y2="22" />
+    {/* Viga superior (kasagi) - curvada */}
+    <path d="M 2 6 Q 12 4 22 6" />
+    {/* Viga do meio (nuki) */}
+    <line x1="3" y1="10" x2="21" y2="10" />
+    {/* Detalhes superiores dos pilares */}
+    <line x1="4" y1="6" x2="6" y2="6" />
+    <line x1="18" y1="6" x2="20" y2="6" />
+  </svg>
+);
 
 const navItems = [
-  { href: '/', label: 'Dashboard', icon: Home },
+  { href: '/', label: 'Painel de Controle', icon: ToriiIcon },
   { href: '/perfil', label: 'Perfil', icon: User },
   { href: '/leituras', label: 'Leituras', icon: BookOpen },
   { href: '/exercicios', label: 'Exercícios', icon: Dumbbell },
@@ -14,6 +40,25 @@ const navItems = [
 
 export default function Navbar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+
+  useEffect(() => {
+    const auth = localStorage.getItem('user_authenticated');
+    setIsAuthenticated(auth === 'true');
+  }, [pathname]);
+
+  const handleLogout = () => {
+    localStorage.removeItem('user_authenticated');
+    localStorage.removeItem('quiz_completed');
+    localStorage.removeItem('quiz_data');
+    router.push('/quiz');
+  };
+
+  // Não mostra navbar nas páginas de quiz e checkout
+  if (pathname === '/quiz' || pathname === '/checkout') {
+    return null;
+  }
 
   return (
     <>
@@ -23,7 +68,7 @@ export default function Navbar() {
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 bg-gradient-to-br from-[#00FF7F] to-[#00CC66] rounded-lg flex items-center justify-center">
-                <span className="text-black font-bold text-sm">GI</span>
+                <ToriiIcon className="w-5 h-5 text-black" />
               </div>
               <h1 className="text-xl font-bold text-white font-inter">Guerreiro Interno</h1>
             </div>
@@ -47,6 +92,17 @@ export default function Navbar() {
                   </Link>
                 );
               })}
+              
+              {isAuthenticated && (
+                <button
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-red-400 hover:bg-[#1A1A1A] transition-all duration-300 ml-2"
+                  title="Sair"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span className="text-sm">Sair</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -73,6 +129,16 @@ export default function Navbar() {
               </Link>
             );
           })}
+          
+          {isAuthenticated && (
+            <button
+              onClick={handleLogout}
+              className="flex flex-col items-center gap-1 px-3 py-2 rounded-lg text-red-400"
+            >
+              <LogOut className="w-5 h-5" />
+              <span className="text-xs font-medium">Sair</span>
+            </button>
+          )}
         </div>
       </nav>
     </>

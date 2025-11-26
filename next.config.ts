@@ -222,6 +222,26 @@ const nextConfig: NextConfig = {
       }
     ]
   },
+  
+  // Configurações adicionais para estabilidade no ambiente sandbox
+  webpack: (config, { isServer }) => {
+    // Suprimir warnings de HMR no cliente
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        tls: false,
+      };
+    }
+    return config;
+  },
+  
+  // Desabilitar telemetria para reduzir requisições de rede
+  onDemandEntries: {
+    maxInactiveAge: 60 * 1000,
+    pagesBufferLength: 5,
+  },
 };
 
 export default nextConfig;
